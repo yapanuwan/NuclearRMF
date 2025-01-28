@@ -31,7 +31,7 @@ greensFunctionP(r, rp) = -rp^2 / (max(r, rp) + r_reg)
 function solveKG(m, source, r_max)
     greensFunction = m == 0 ? greensFunctionP : (r, rp) -> greensFunctionKG(m / ħc, r, rp)
     mesh = range(0, r_max; length=length(source))
-    greenMat = greensFunction.(transpose(mesh), mesh)
+    greenMat = greensFunction.(mesh, transpose(mesh))
     return greenMat * source
 end
 
