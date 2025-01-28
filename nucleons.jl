@@ -1,10 +1,10 @@
 using DifferentialEquations, Roots
 
-const ħc = 197.327 # ħc in MeVfm
-const M_n = 939.5654133 # Neutron mass in MeV/c2
-const M_p = 938.2720813 # Proton mass in MeV/c2
+const ħc = 197.327 # MeVfm
+const M_n = 939.5654133 # MeV/c2
+const M_p = 938.2720813 # MeV/c2
 
-const r_reg = 1E-6 # regulator for the centrifugal term in fm
+const r_reg = 1E-6 # fm # regulator for the centrifugal term
 
 "The spherical Dirac equation that returns du=[dg, df] in-place where
     u=[g, f] are the reduced radial components evaluated at r,
