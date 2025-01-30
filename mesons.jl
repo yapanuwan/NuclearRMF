@@ -44,10 +44,11 @@ end
     ρ_sp, ρ_vp are the scalar and vector proton densities as arrays,
     ρ_sn, ρ_vn are the scalar and vector neutron densities as arrays,
     Φ0, W0, B0, A0 are the mean-field potentials (couplings included) in MeV as as arrays,
-    r is the radius in fm.
+    r is the radius in fm,
+    An initial guess initial_sol=(Φ0, W0, B0, A0) can be provided to speed up convergence (permuting!).
 Reference: P. Giuliani, K. Godbey, E. Bonilla, F. Viens, and J. Piekarewicz, Frontiers in Physics 10, (2023)"
-function solveMesonWfs(ρ_sp, ρ_vp, ρ_sn, ρ_vn, r_max, divs, iterations=3)
-    (Φ0, W0, B0, A0) = (zeros(1 + divs) for _ in 1:4)
+function solveMesonWfs(ρ_sp, ρ_vp, ρ_sn, ρ_vn, r_max, divs, iterations=3; initial_sol=(zeros(1 + divs) for _ in 1:4))
+    (Φ0, W0, B0, A0) = initial_sol
     (src_Φ0, src_W0, src_B0, src_A0) = (zeros(1 + divs) for _ in 1:4)
 
     # A0 doesn't need iterations
