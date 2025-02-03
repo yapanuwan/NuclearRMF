@@ -16,7 +16,7 @@ const r_reg = 1E-6 # fm # regulator for the centrifugal term
 Reference: P. Giuliani, K. Godbey, E. Bonilla, F. Viens, and J. Piekarewicz, Frontiers in Physics 10, (2023)"
 function dirac!(du, u, (κ, p, E, Φ0, W0, B0, A0), r)
     M = p ? M_p : M_n
-    common1 = E - W0(r) - (p - 0.5) * B0(r) - p * A0(r)
+    common1 = E - W0(r) - (p - 0.5) * 2B0(r) - p * A0(r)
     common2 = M - Φ0(r)
     (g, f) = u
     du[1] = -(κ/(r + r_reg)) * g + (common1 + common2) * f / ħc
