@@ -16,13 +16,15 @@ R_interp = linear_interpolation(xs, Rs)
 A_interp = linear_interpolation(xs, As)
 
 κ = -1
-p = true
+p = false
 r_max = maximum(xs)
-E_min = 880
+E_min = 850
 E_max = 939
 
 boundEs = findEs(κ, p, S_interp, V_interp, R_interp, A_interp, r_max, E_min, E_max)
-println("bound E = $boundEs")
+
+binding_Es = round.((p ? M_p : M_n) .- boundEs; digits=3) |> unique
+println("binding energies = $binding_Es")
 
 Es = collect(E_min:0.5:E_max)
 boundaryVals = [boundaryValue(κ, p, E, S_interp, V_interp, R_interp, A_interp, r_max)^2 for E in Es]

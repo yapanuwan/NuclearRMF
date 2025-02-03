@@ -1,6 +1,6 @@
 using DifferentialEquations
 
-const ħc = 197.327 # MeVfm
+const ħc = 197.33 # MeVfm
 
 # Values defined in C. J. Horowitz and J. Piekarewicz, Phys. Rev. Lett. 86, 5647 (2001)
 # Values taken from Hartree.f (FSUGarnet)
@@ -17,7 +17,7 @@ const λ = -0.003551486718 # dimensionless # LambdaSS
 const ζ = 0.023499504053 # dimensionless # LambdaVV
 const Λv = 0.043376933644 # dimensionless # LambdaVR
 
-const r_reg = 1E-9 # fm # regulator for Green's functions
+const r_reg = 1E-8 # fm # regulator for Green's functions
 
 "Green's function for Klein-Gordon equation in natural units"
 greensFunctionKG(m, r, rp) = -1 / (m * (r + r_reg) * (rp + r_reg)) * sinh(m * min(r, rp)) * exp(-m * max(r, rp))
