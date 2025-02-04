@@ -16,9 +16,9 @@ R_interp = linear_interpolation(xs, Rs)
 A_interp = linear_interpolation(xs, As)
 
 p = true
-N = 82
+N = p ? 82 : 126
 r_max = maximum(xs)
-E_min = 880
+E_min = 860
 E_max = 939
 
 κs, Es = findAllOrbitals(p, S_interp, V_interp, R_interp, A_interp, r_max, E_min, E_max)

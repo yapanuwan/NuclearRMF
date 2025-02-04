@@ -18,7 +18,7 @@ A_interp = linear_interpolation(xs, As)
 N_p = 82
 N_n = 126
 r_max = maximum(xs)
-E_min = 880
+E_min = 860
 E_max = 939
 divs = 400
 
