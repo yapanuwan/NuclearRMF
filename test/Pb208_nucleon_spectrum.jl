@@ -41,4 +41,4 @@ annotate!(bench_κs .+ 0.3, bench_Ebinds .- 1, [(o, 9, :red) for o in bench_occ]
 
 xlabel!("κ")
 ylabel!("Binding energy (MeV)")
-yaxis!(mirror=true)
+yflip!()
