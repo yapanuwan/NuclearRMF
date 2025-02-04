@@ -23,7 +23,7 @@ E_max = 939
 
 boundEs = findEs(κ, p, S_interp, V_interp, R_interp, A_interp, r_max, E_min, E_max)
 
-binding_Es = round.((p ? M_p : M_n) .- boundEs; digits=3) |> unique
+binding_Es = (p ? M_p : M_n) .- boundEs
 println("binding energies = $binding_Es")
 
 Es = collect(E_min:0.5:E_max)
