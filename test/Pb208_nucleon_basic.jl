@@ -26,8 +26,9 @@ boundEs = findEs(κ, p, S_interp, V_interp, R_interp, A_interp, r_max, E_min, E_
 binding_Es = (p ? M_p : M_n) .- boundEs
 println("binding energies = $binding_Es")
 
+func = boundaryValueFunc(κ, p, S_interp, V_interp, R_interp, A_interp, r_max)
 Es = collect(E_min:0.5:E_max)
-boundaryVals = [boundaryValue(κ, p, E, S_interp, V_interp, R_interp, A_interp, r_max)^2 for E in Es]
+boundaryVals = [func(E)^2 for E in Es]
 
 plot(Es, boundaryVals, yscale=:log10, label="g(r_max)^2")
 vline!(boundEs, label="bound E")
