@@ -21,10 +21,7 @@ s.W0 = Vs
 s.B0 = Rs
 s.A0 = As
 
-E_min = 800
-E_max = 939
-
-groundE = findEs(κ, p, s, E_min, E_max) |> minimum
+groundE = findEs(κ, p, s) |> minimum
 println("ground state E = $groundE")
 
 wf = solveNucleonWf(κ, p, groundE, s)

@@ -20,10 +20,7 @@ s.W0 = Vs
 s.B0 = Rs
 s.A0 = As
 
-E_min = 860
-E_max = 939
-
-κs, Es = findAllOrbitals(p, s, E_min, E_max)
+κs, Es = findAllOrbitals(p, s)
 Ebinds = (p ? M_p : M_n) .- Es
 occ = fillNucleons(Z_or_N(s, p), κs, Es)
 
