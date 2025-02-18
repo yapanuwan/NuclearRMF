@@ -21,8 +21,8 @@ s.W0 = Vs
 s.B0 = Rs
 s.A0 = As
 
-E_min = 850
-E_max = 938
+E_min = 850.0
+E_max = 938.0
 
 boundEs = findEs(κ, p, s, E_min, E_max)
 
