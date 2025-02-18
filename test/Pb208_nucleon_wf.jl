@@ -10,16 +10,19 @@ Vs = test_data[:, 3]
 Rs = test_data[:, 4]
 As = test_data[:, 5]
 
-S_interp = linear_interpolation(xs, Ss)
-V_interp = linear_interpolation(xs, Vs)
-R_interp = linear_interpolation(xs, Rs)
-A_interp = linear_interpolation(xs, As)
-
 κ = -1
 p = true
 r_max = maximum(xs)
 divs = length(xs) - 1
-s = system(0, 0, r_max, divs)
+s = system(r_max, divs)
+
+s.Φ0 = Ss
+s.W0 = Vs
+s.B0 = Rs
+s.A0 = As
+
+(S_interp, V_interp, R_interp, A_interp) = fields_interp(s)
+
 E_min = 800
 E_max = 939
 

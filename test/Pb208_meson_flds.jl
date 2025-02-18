@@ -23,7 +23,7 @@ xs = test_data[:, 1]
 
 r_max = maximum(xs)
 divs = length(xs) - 1
-s = system(0, 0, r_max, divs)
+s = system(r_max, divs)
 
 (Φ0, W0, B0, A0) = solveMesonWfs(ρ_sp, ρ_vp, ρ_sn, ρ_vn, s, 200) # many iterations needed without an initial solution
 

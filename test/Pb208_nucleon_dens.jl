@@ -1,4 +1,4 @@
-using DelimitedFiles, Interpolations, Plots
+using DelimitedFiles, Plots
 include("../system.jl")
 
 # test data generated from Hartree.f
@@ -10,16 +10,18 @@ Vs = test_data[:, 3]
 Rs = test_data[:, 4]
 As = test_data[:, 5]
 
-S_interp = linear_interpolation(xs, Ss)
-V_interp = linear_interpolation(xs, Vs)
-R_interp = linear_interpolation(xs, Rs)
-A_interp = linear_interpolation(xs, As)
-
 N_p = 82
 N_n = 126
 r_max = maximum(xs)
 divs = length(xs) - 1
 s = system(N_p, N_n, r_max, divs)
+
+s.Φ0 = Ss
+s.W0 = Vs
+s.B0 = Rs
+s.A0 = As
+
+(S_interp, V_interp, R_interp, A_interp) = fields_interp(s)
 
 (ρ_sp, ρ_vp) = solveNucleonDensity(true, S_interp, V_interp, R_interp, A_interp, s)
 
