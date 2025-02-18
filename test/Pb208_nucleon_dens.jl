@@ -21,14 +21,12 @@ s.W0 = Vs
 s.B0 = Rs
 s.A0 = As
 
-(S_interp, V_interp, R_interp, A_interp) = fields_interp(s)
-
-(ρ_sp, ρ_vp) = solveNucleonDensity(true, S_interp, V_interp, R_interp, A_interp, s)
+(ρ_sp, ρ_vp) = solveNucleonDensity(true, s)
 
 p_sp = plot(rs(s), ρ_sp, xlabel="r (fm)", label="ρₛₚ(r) calculated")
 p_vp = plot(rs(s), ρ_vp, xlabel="r (fm)", label="ρᵥₚ(r) calculated")
 
-(ρ_sn, ρ_vn) = solveNucleonDensity(false, S_interp, V_interp, R_interp, A_interp, s)
+(ρ_sn, ρ_vn) = solveNucleonDensity(false, s)
 
 p_sn = plot(rs(s), ρ_sn, xlabel="r (fm)", label="ρₛₙ(r) calculated")
 p_vn = plot(rs(s), ρ_vn, xlabel="r (fm)", label="ρᵥₙ(r) calculated")

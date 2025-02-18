@@ -18,11 +18,11 @@ mutable struct system
     ρ_sn::Vector{Float64}
     ρ_vn::Vector{Float64}
 
-    "Dummy struct to define the mesh"
-    system(r_max, divs) = new(0, 0, r_max, divs, [Float64[] for _ in 1:8]...)
-
     "Initialize an unsolved system"
     system(Z, N, r_max, divs) = new(Z, N, r_max, divs, [zeros(1 + divs) for _ in 1:8]...)
+
+    "Dummy struct to define the mesh"
+    system(r_max, divs) = system(0, 0, r_max, divs)
 end
 
 "Get mass number of nucleus"
@@ -73,18 +73,17 @@ function solve_system(s::system; reinitialize_densities=true, monitor_print=true
 
     while true
         # mesons
-        @time "Meson fields" solveMesonWfs(s.ρ_sp, s.ρ_vp, s.ρ_sn, s.ρ_vn, s, isnan(E_total_previous) ? 50 : 5; initial_sol = (s.Φ0, s.W0, s.B0, s.A0))
-        (S_interp, V_interp, R_interp, A_interp) = fields_interp(s)
+        @time "Meson fields" solveMesonFields!(s, isnan(E_total_previous) ? 50 : 5)
 
         # protons
-        @time "Proton spectrum" (κs_p, Es_p) = findAllOrbitals(true, S_interp, V_interp, R_interp, A_interp, s)
+        @time "Proton spectrum" (κs_p, Es_p) = findAllOrbitals(true, s)
         occs_p = fillNucleons(s.Z, κs_p, Es_p)
-        @time "Proton densities" (s.ρ_sp, s.ρ_vp) = calculateNucleonDensity(κs_p, Es_p, occs_p, true, S_interp, V_interp, R_interp, A_interp, s)
+        @time "Proton densities" (s.ρ_sp, s.ρ_vp) = calculateNucleonDensity(κs_p, Es_p, occs_p, true, s)
 
         # neutrons
-        @time "Neutron spectrum" (κs_n, Es_n) = findAllOrbitals(false, S_interp, V_interp, R_interp, A_interp, s)
+        @time "Neutron spectrum" (κs_n, Es_n) = findAllOrbitals(false, s)
         occs_n = fillNucleons(s.N, κs_n, Es_n)
-        @time "Neutron densities" (s.ρ_sn, s.ρ_vn) = calculateNucleonDensity(κs_n, Es_n, occs_n, false, S_interp, V_interp, R_interp, A_interp, s)
+        @time "Neutron densities" (s.ρ_sn, s.ρ_vn) = calculateNucleonDensity(κs_n, Es_n, occs_n, false, s)
 
         if monitor_plot
             for s in p.series_list

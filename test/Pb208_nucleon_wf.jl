@@ -21,15 +21,13 @@ s.W0 = Vs
 s.B0 = Rs
 s.A0 = As
 
-(S_interp, V_interp, R_interp, A_interp) = fields_interp(s)
-
 E_min = 800
 E_max = 939
 
-groundE = findEs(κ, p, S_interp, V_interp, R_interp, A_interp, s, E_min, E_max) |> minimum
+groundE = findEs(κ, p, s, E_min, E_max) |> minimum
 println("ground state E = $groundE")
 
-wf = solveNucleonWf(κ, p, groundE, S_interp, V_interp, R_interp, A_interp, s)
+wf = solveNucleonWf(κ, p, groundE, s)
 gs = wf[1, :]
 fs = wf[2, :]
 

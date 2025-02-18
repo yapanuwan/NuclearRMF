@@ -38,14 +38,13 @@ end
 
 "Iteratively solve meson equations and return the wave functions u(r)=[Φ0(r), W0(r), B0(r), A0(r)] where
     divs is the number of mesh divisions so the arrays are of length (1+divs),
-    ρ_sp, ρ_vp are the scalar and vector proton densities as arrays,
-    ρ_sn, ρ_vn are the scalar and vector neutron densities as arrays,
-    Φ0, W0, B0, A0 are the mean-field potentials (couplings included) in MeV as as arrays,
     r is the radius in fm,
-    An initial guess initial_sol=(Φ0, W0, B0, A0) can be provided to speed up convergence (permuting!).
+    the inital solutions are read from s and the final solutions are saved in-place.
 Reference: P. Giuliani, K. Godbey, E. Bonilla, F. Viens, and J. Piekarewicz, Frontiers in Physics 10, (2023)"
-function solveMesonWfs(ρ_sp, ρ_vp, ρ_sn, ρ_vn, s::system, iterations=10; initial_sol=(zeros(1 + divs) for _ in 1:4))
-    (Φ0, W0, B0, A0) = initial_sol
+function solveMesonFields!(s::system, iterations=10)
+    (Φ0, W0, B0, A0) = (s.Φ0, s.W0, s.B0, s.A0)
+    (ρ_sp, ρ_vp, ρ_sn, ρ_vn) = (s.ρ_sp, s.ρ_vp, s.ρ_sn, s.ρ_vn)
+
     (src_Φ0, src_W0, src_B0, src_A0) = (zero_array(s) for _ in 1:4)
 
     # A0 doesn't need iterations

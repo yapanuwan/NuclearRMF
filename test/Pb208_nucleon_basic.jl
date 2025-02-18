@@ -21,17 +21,15 @@ s.W0 = Vs
 s.B0 = Rs
 s.A0 = As
 
-(S_interp, V_interp, R_interp, A_interp) = fields_interp(s)
-
 E_min = 850
 E_max = 939
 
-boundEs = findEs(κ, p, S_interp, V_interp, R_interp, A_interp, s, E_min, E_max)
+boundEs = findEs(κ, p, s, E_min, E_max)
 
 binding_Es = (p ? M_p : M_n) .- boundEs
 println("binding energies = $binding_Es")
 
-func = boundaryValueFunc(κ, p, S_interp, V_interp, R_interp, A_interp, s)
+func = boundaryValueFunc(κ, p, s)
 Es = collect(E_min:0.5:E_max)
 boundaryVals = [func(E)^2 for E in Es]
 
