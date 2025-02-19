@@ -29,10 +29,10 @@ boundEs = findEs(κ, p, s, E_min, E_max)
 binding_Es = (p ? M_p : M_n) .- boundEs
 println("binding energies = $binding_Es")
 
-func = boundaryValueFunc(κ, p, s)
-Es = collect(E_min:0.5:E_max)
-boundaryVals = [func(E)^2 for E in Es]
+func = determinantFunc(κ, p, s)
+Es = collect(E_min:0.1:E_max)
+dets = [func(E)^2 for E in Es]
 
-plot(Es, boundaryVals, yscale=:log10, label="g(r_max)^2")
+plot(Es, dets, yscale=:log10, label="determinant^2")
 vline!(boundEs, label="bound E")
 xlabel!("E (MeV)")
