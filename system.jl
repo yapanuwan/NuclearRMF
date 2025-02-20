@@ -73,7 +73,7 @@ function solve_system(s::system; reinitialize_densities=true, monitor_print=true
 
     while true
         # mesons
-        @time "Meson fields" solveMesonFields!(s, isnan(previous_E_per_A) ? 50 : 5)
+        @time "Meson fields" solveMesonFields!(s, isnan(previous_E_per_A) ? 50 : 15)
 
         # protons
         @time "Proton spectrum" (κs_p, Es_p) = findAllOrbitals(true, s)
