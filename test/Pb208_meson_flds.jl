@@ -1,5 +1,5 @@
-using DelimitedFiles, Interpolations, Plots
-include("../system.jl")
+using DelimitedFiles, Plots
+include("../mesons.jl")
 
 # test data generated from Hartree.f
 # format: x S(x) V(x) R(x) A(x)

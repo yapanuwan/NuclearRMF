@@ -1,4 +1,4 @@
-include("../system.jl")
+include("../NuclearRMF.jl")
 
 s = system(82, 126, 20.0, 400)
 

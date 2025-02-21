@@ -1,5 +1,5 @@
 using DelimitedFiles, Plots
-include("../system.jl")
+include("../nucleons.jl")
 
 # test data generated from Hartree.f
 # format: x S(x) V(x) R(x) A(x)
