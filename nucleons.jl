@@ -118,8 +118,8 @@ function findAllOrbitals(p::Bool, s::system, E_min=850.0, E_max=938.0)
     return (κs, Es)
 end
 
-"For a given list of κ values with corresponding energies, attempt to fill Z_or_N lowest lying orbitals and return occupancy numbers"
-function fillNucleons(Z_or_N::Int, κs, Es)
+"For a given list of κ values with corresponding energies, attempt to fill Z_or_N lowest lying orbitals and return the spectrum"
+function fillNucleons(Z_or_N::Int, κs, Es)::spectrum
     sort_i = sortperm(Es)
 
     occ = zeros(Int, length(κs))
@@ -131,8 +131,8 @@ function fillNucleons(Z_or_N::Int, κs, Es)
         Z_or_N -= occ[i]
     end
 
-    Z_or_N == 0 || @warn "All orbitals could not be filled"
-    return occ
+    @assert Z_or_N == 0 "All orbitals could not be filled"
+    return spectrum(κs, Es, occ)
 end
 
 "Total angular momentum j for a given κ value"
@@ -144,7 +144,10 @@ l_κ(κ::Int) = abs(κ) - (κ < 0) # since true = 1 and false = 0
 "Calculate scalar and vector densities of a nucleon species on [0,r_max] divided into (divs+1) points and returns them as vectors (ρ_s, ρ_v) where
     the arrays κs, Es, occs tabulate the energies and occupation numbers corresponding to each κ,
     the other parameters are defined above"
-function calculateNucleonDensity(κs, Es, occs, p::Bool, s::system)
+function calculateNucleonDensity(p::Bool, s::system)
+    spectrum = p ? s.p_spectrum : s.n_spectrum
+    (κs, Es, occs) = (spectrum.κ, spectrum.E, spectrum.occ)
+    
     ρr2 = zeros(2, s.divs + 1) # ρ×r² values
     
     for (κ, E, occ) in zip(κs, Es, occs)
@@ -167,9 +170,14 @@ end
     the other parameters are defined above"
 function solveNucleonDensity(p::Bool, s::system, E_min=850.0, E_max=938.0)
     κs, Es = findAllOrbitals(p, s, E_min, E_max)
-    occs = fillNucleons(Z_or_N(s, p), κs, Es)
-    return calculateNucleonDensity(κs, Es, occs, p, s)
+    spec = fillNucleons(Z_or_N(s, p), κs, Es)
+    if p
+        s.p_spectrum = spec
+    else
+        s.n_spectrum = spec
+    end
+    return calculateNucleonDensity(p, s)
 end
 
 "Total energy of filled nucleons in the system"
-nucleon_E(s::system) = sum(s.occ_p .* (s.E_p .- M_p)) + sum(s.occ_n .* (s.E_n .- M_n))
+nucleon_E(s::system) = sum(s.p_spectrum.occ .* (s.p_spectrum.E .- M_p)) + sum(s.n_spectrum.occ .* (s.n_spectrum.E .- M_n))

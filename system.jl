@@ -1,5 +1,15 @@
 using Interpolations
 
+"Tabulates a nucleon spectrum (protons or neutrons) containing κ and occupancy"
+struct spectrum
+    κ::Vector{Int}
+    E::Vector{Float64}
+    occ::Vector{Int}
+end
+
+"Initializes an unfilled spectrum"
+unfilled_spectrum() = spectrum(Int[], Float64[], Int[])
+
 "Defines a nuclear system containing relevant parameters and meson/nucleon densities"
 mutable struct system
     Z::Int
@@ -8,15 +18,8 @@ mutable struct system
     r_max::Float64
     divs::Int
 
-    # single particle energies and corresponding occupancy numbers for protons
-    κ_p::Vector{Int}
-    E_p::Vector{Float64}
-    occ_p::Vector{Int}
-
-    # single particle energies and corresponding occupancy numbers for neutrons
-    κ_n::Vector{Int}
-    E_n::Vector{Float64}
-    occ_n::Vector{Int}
+    p_spectrum::spectrum
+    n_spectrum::spectrum
 
     Φ0::Vector{Float64}
     W0::Vector{Float64}
@@ -29,7 +32,7 @@ mutable struct system
     ρ_vn::Vector{Float64}
 
     "Initialize an unsolved system"
-    system(Z, N, r_max, divs) = new(Z, N, r_max, divs, Int[], Float64[], Int[], Int[], Float64[], Int[], [zeros(1 + divs) for _ in 1:8]...)
+    system(Z, N, r_max, divs) = new(Z, N, r_max, divs, unfilled_spectrum(), unfilled_spectrum(), [zeros(1 + divs) for _ in 1:8]...)
 
     "Dummy struct to define the mesh"
     system(r_max, divs) = system(0, 0, r_max, divs)

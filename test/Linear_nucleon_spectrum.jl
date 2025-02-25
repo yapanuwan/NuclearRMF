@@ -22,7 +22,7 @@ s.A0 = As
 
 κs, Es = findAllOrbitals(p, s)
 Ebinds = (p ? M_p : M_n) .- Es
-occ = fillNucleons(Z_or_N(s, p), κs, Es)
+spec = fillNucleons(Z_or_N(s, p), κs, Es)
 
 # format: proton, kappa, filling, gnodes, fnodes, Ebind
 bench_data, _ = readdlm("test/LinearSpectrum.csv", ','; header=true)
@@ -33,7 +33,7 @@ bench_filling = bench_data[mask, 3]
 bench_occ = Int.(bench_filling .* (2 .* j_κ.(Int.(bench_κs)) .+ 1))
 
 scatter(κs, Ebinds, label=(p ? "proton" : "neutron") * " spectrum")
-annotate!(κs .+ 0.3, Ebinds .+ 1, [(o, 9) for o in occ])
+annotate!(κs .+ 0.3, Ebinds .+ 1, [(o, 9) for o in spec.occ])
 
 scatter!(bench_κs, bench_Ebinds, label="benchmark"; markershape=:cross, markercolor="red")
 annotate!(bench_κs .+ 0.3, bench_Ebinds .- 1, [(o, 9, :red) for o in bench_occ])

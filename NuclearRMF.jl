@@ -29,14 +29,10 @@ function solve_system(s::system; reinitialize_densities=true, monitor_print=true
         @time "Meson fields" solveMesonFields!(s, isnan(previous_E_per_A) ? 50 : 15)
 
         # protons
-        @time "Proton spectrum" (s.κ_p, s.E_p) = findAllOrbitals(true, s)
-        s.occ_p = fillNucleons(s.Z, s.κ_p, s.E_p)
-        @time "Proton densities" (s.ρ_sp, s.ρ_vp) = calculateNucleonDensity(s.κ_p, s.E_p, s.occ_p, true, s)
+        @time "Proton densities" (s.ρ_sp, s.ρ_vp) = solveNucleonDensity(true, s)
 
         # neutrons
-        @time "Neutron spectrum" (s.κ_n, s.E_n) = findAllOrbitals(false, s)
-        s.occ_n = fillNucleons(s.N, s.κ_n, s.E_n)
-        @time "Neutron densities" (s.ρ_sn, s.ρ_vn) = calculateNucleonDensity(s.κ_n, s.E_n, s.occ_n, false, s)
+        @time "Neutron densities" (s.ρ_sn, s.ρ_vn) = solveNucleonDensity(false, s)
 
         if monitor_plot
             for s in p.series_list
