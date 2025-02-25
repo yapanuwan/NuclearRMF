@@ -144,7 +144,7 @@ l_κ(κ::Int) = abs(κ) - (κ < 0) # since true = 1 and false = 0
 "Calculate scalar and vector densities of a nucleon species on [0,r_max] divided into (divs+1) points and returns them as vectors (ρ_s, ρ_v) where
     the arrays κs, Es, occs tabulate the energies and occupation numbers corresponding to each κ,
     the other parameters are defined above"
-function calculateNucleonDensity(p::Bool, s::system)
+function calculateNucleonDensity(p::Bool, s::system)::Tuple{Vector{Float64}, Vector{Float64}}
     spectrum = p ? s.p_spectrum : s.n_spectrum
     (κs, Es, occs) = (spectrum.κ, spectrum.E, spectrum.occ)
     
@@ -166,9 +166,9 @@ function calculateNucleonDensity(p::Bool, s::system)
     return (ρ_s, ρ_v)
 end
 
-"Solve the Dirac equation and calculate scalar and vector densities of a nucleon species where
+"For a nucleon species, solve the Dirac equation and save the spectrum & densities in-place where
     the other parameters are defined above"
-function solveNucleonDensity(p::Bool, s::system, E_min=850.0, E_max=938.0)
+function solveNucleonDensity!(p::Bool, s::system, E_min=850.0, E_max=938.0)
     κs, Es = findAllOrbitals(p, s, E_min, E_max)
     spec = fillNucleons(Z_or_N(s, p), κs, Es)
     if p
@@ -176,7 +176,14 @@ function solveNucleonDensity(p::Bool, s::system, E_min=850.0, E_max=938.0)
     else
         s.n_spectrum = spec
     end
-    return calculateNucleonDensity(p, s)
+    (ρ_s, ρ_v) = calculateNucleonDensity(p, s)
+    if p
+        s.ρ_sp = ρ_s
+        s.ρ_vp = ρ_v
+    else
+        s.ρ_sn = ρ_s
+        s.ρ_vn = ρ_v
+    end
 end
 
 "Total energy of filled nucleons in the system"

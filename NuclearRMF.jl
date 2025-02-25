@@ -9,7 +9,7 @@ total_E(s::system) = -(nucleon_E(s) + meson_E(s))
 Woods_Saxon(r::Float64; R::Float64=7.0, a::Float64=0.5) = -1 / (8π * a^3 * reli3(-exp(R / a)) * (1 + exp((r - R) / a)))
 
 "Run the full program by self-consistent solution of nucleon and meson densities"
-function solve_system(s::system; reinitialize_densities=true, monitor_print=true, monitor_plot=false)
+function solve_system!(s::system; reinitialize_densities=true, monitor_print=true, monitor_plot=false)
     if reinitialize_densities
         dens_guess = Woods_Saxon.(rs(s))
         @. s.ρ_sp = s.Z * dens_guess
@@ -25,14 +25,9 @@ function solve_system(s::system; reinitialize_densities=true, monitor_print=true
     previous_E_per_A = NaN
 
     while true
-        # mesons
         @time "Meson fields" solveMesonFields!(s, isnan(previous_E_per_A) ? 50 : 15)
-
-        # protons
-        @time "Proton densities" (s.ρ_sp, s.ρ_vp) = solveNucleonDensity(true, s)
-
-        # neutrons
-        @time "Neutron densities" (s.ρ_sn, s.ρ_vn) = solveNucleonDensity(false, s)
+        @time "Proton densities" solveNucleonDensity!(true, s)
+        @time "Neutron densities" solveNucleonDensity!(false, s)
 
         if monitor_plot
             for s in p.series_list
