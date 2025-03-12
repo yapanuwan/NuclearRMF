@@ -33,44 +33,45 @@ function optimized_dirac_potentials(p::Bool, s::system)
     @. f1s =  M - s.Φ0 - s.W0 - (p - 0.5) * 2 * s.B0 - p * s.A0
     @. f2s = -M + s.Φ0 - s.W0 - (p - 0.5) * 2 * s.B0 - p * s.A0
 
-    f1 = linear_interpolation(rs(s), f1s)
-    f2 = linear_interpolation(rs(s), f2s)
+    f1 = linear_interpolation(s.r_mesh.r, f1s)
+    f2 = linear_interpolation(s.r_mesh.r, f2s)
 
     return (f1, f2)
 end
 
 "Solve the Dirac equation and return the wave function u(r)=[g(r), f(r)] where
-    divs is the number of mesh divisions so solution would be returned as a 2×(1+divs) matrix,
+    the solution would be returned as a 2×mesh_size matrix,
     shooting method divides the interval into two partitions at r_max/2, ensuring convergence at both r=0 and r=r_max,
     the other parameters are the same from dirac!(...)."
-function solveNucleonWf(κ, p::Bool, E, s::system; shooting=true, normalize=true, algo=Tsit5())
+function solveNucleonWf(κ, p::Bool, E, s::system; normalize=true, algo=Tsit5())
     (f1, f2) = optimized_dirac_potentials(p, s)
 
-    if shooting
-        @assert s.divs % 2 == 0 "divs must be an even number when shooting=true"
-        prob = ODEProblem(dirac!, [0, 1], (s.r_max, s.r_max / 2))
-        sol = solve(prob, algo, p=(κ, E, f1, f2), saveat=Δr(s))
-        wf_right = reverse(hcat(sol.u...); dims=2)
-        next_r_max = s.r_max / 2 # for the next step
-    else
-        next_r_max = s.r_max
-    end
-    
-    prob = ODEProblem(dirac!, [0, 1], (0, next_r_max))
-    sol = solve(prob, algo, p=(κ, E, f1, f2), saveat=Δr(s))
-    wf = hcat(sol.u...)
+    # partitioning
+    mid_idx = length(s.r_mesh.r) ÷ 2
+    r_mid = s.r_mesh.r[mid_idx]
+    left_r = s.r_mesh.r[1:mid_idx]
+    right_r = s.r_mesh.r[mid_idx:end]
 
-    if shooting # join two segments
-        rescale_factor_g = wf[1, end] / wf_right[1, 1]
-        rescale_factor_f = wf[2, end] / wf_right[2, 1]
-        @assert isfinite(rescale_factor_g) && isfinite(rescale_factor_f) "Cannot rescale the right partition"
-        isapprox(rescale_factor_g, rescale_factor_f; rtol=0.03) || @warn "Discontinuity between two partitions"
-        wf_right_rescaled = wf_right .* ((rescale_factor_g + rescale_factor_f) / 2)
-        wf = hcat(wf[:, 1:(end - 1)], wf_right_rescaled)
-    end
+    # left partition
+    prob = ODEProblem(dirac!, [0, 1], (0, r_mid))
+    sol = solve(prob, algo, p=(κ, E, f1, f2), saveat=left_r)
+    wf_left = hcat(sol.u...)
+
+    # right partition
+    prob = ODEProblem(dirac!, [0, 1], (s.r_mesh.r_max, r_mid))
+    sol = solve(prob, algo, p=(κ, E, f1, f2), saveat=right_r)
+    wf_right = reverse(hcat(sol.u...); dims=2)    
+
+    # join two segments
+    rescale_factor_g = wf_left[1, end] / wf_right[1, 1]
+    rescale_factor_f = wf_left[2, end] / wf_right[2, 1]
+    @assert isfinite(rescale_factor_g) && isfinite(rescale_factor_f) "Cannot rescale the right partition"
+    isapprox(rescale_factor_g, rescale_factor_f; rtol=0.03) || @warn "Discontinuity between two partitions"
+    wf_right_rescaled = wf_right .* ((rescale_factor_g + rescale_factor_f) / 2)
+    wf = hcat(wf_left[:, 1:(end - 1)], wf_right_rescaled)
 
     if normalize
-        norm = sum(wf .* wf) * Δr(s) # integration by Reimann sum
+        norm = sum(wf .* wf .* transpose(s.r_mesh.w)) # integration by Reimann sum
         wf = wf ./ sqrt(norm)
     end
 
@@ -80,10 +81,10 @@ end
 "Returns a function that solves the Dirac equation in two partitions and returns 
     the determinant of [g_left(r) g_right(r); f_left(r) f_right(r)],
     where is r is in fm."
-function determinantFunc(κ, p::Bool, s::system, r::Float64=s.r_max/2, algo=Tsit5())
+function determinantFunc(κ, p::Bool, s::system, r::Float64=s.r_mesh.r_max/2, algo=Tsit5())
     (f1, f2) = optimized_dirac_potentials(p, s)
     prob_left  = ODEProblem(dirac!, [0.0, 1.0], (0, r))
-    prob_right = ODEProblem(dirac!, [0.0, 1.0], (s.r_max, r))
+    prob_right = ODEProblem(dirac!, [0.0, 1.0], (s.r_mesh.r_max, r))
     function func(E)
         u_left  = solve(prob_left,  algo, p=(κ, E, f1, f2), saveat=[r])
         u_right = solve(prob_right, algo, p=(κ, E, f1, f2), saveat=[r])
@@ -141,22 +142,22 @@ j_κ(κ::Int) = abs(κ) - 1/2
 "Orbital angular momentum l for a given κ value"
 l_κ(κ::Int) = abs(κ) - (κ < 0) # since true = 1 and false = 0
 
-"Calculate scalar and vector densities of a nucleon species on [0,r_max] divided into (divs+1) points and returns them as vectors (ρ_s, ρ_v) where
+"Calculate scalar and vector densities of a nucleon species evaluated at mesh points and returns them as vectors (ρ_s, ρ_v) where
     the arrays κs, Es, occs tabulate the energies and occupation numbers corresponding to each κ,
     the other parameters are defined above"
 function calculateNucleonDensity(p::Bool, s::system)::Tuple{Vector{Float64}, Vector{Float64}}
     spectrum = p ? s.p_spectrum : s.n_spectrum
     (κs, Es, occs) = (spectrum.κ, spectrum.E, spectrum.occ)
     
-    ρr2 = zeros(2, s.divs + 1) # ρ×r² values
+    ρr2 = zeros(2, length(s.r_mesh.r)) # ρ×r² values
     
     for (κ, E, occ) in zip(κs, Es, occs)
-        wf = solveNucleonWf(κ, p, E, s; shooting=true, normalize=true)
+        wf = solveNucleonWf(κ, p, E, s; normalize=true)
         wf2 = wf .* wf
         ρr2 += (occ / (4 * pi)) * wf2 # 2j+1 factor is accounted in the occupancy number
     end
 
-    r2s = rs(s).^2
+    r2s = s.r_mesh.r .^ 2
     ρ = ρr2 ./ transpose(r2s)
     ρ[:, 1] .= ρ[:, 2] # dirty fix for NaN at r=0
     

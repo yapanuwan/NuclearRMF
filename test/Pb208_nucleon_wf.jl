@@ -28,6 +28,6 @@ wf = solveNucleonWf(κ, p, groundE, s)
 gs = wf[1, :]
 fs = wf[2, :]
 
-plot(rs(s), gs, label="g(r)")
-plot!(rs(s), fs, label="f(r)")
+plot(s.r_mesh.r, gs, label="g(r)")
+plot!(s.r_mesh.r, fs, label="f(r)")
 xlabel!("r (fm)")
