@@ -1,5 +1,3 @@
-using Interpolations
-
 "Tabulates a nucleon spectrum (protons or neutrons) containing κ and occupancy"
 struct spectrum
     κ::Vector{Int}
