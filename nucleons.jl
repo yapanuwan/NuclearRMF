@@ -1,4 +1,4 @@
-using DifferentialEquations
+using DifferentialEquations, Interpolations
 include("bisection.jl")
 include("common.jl")
 include("system.jl")
