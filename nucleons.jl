@@ -33,8 +33,8 @@ function optimized_dirac_potentials(p::Bool, s::system)
     @. f1s =  M - s.Φ0 - s.W0 - (p - 0.5) * 2 * s.B0 - p * s.A0
     @. f2s = -M + s.Φ0 - s.W0 - (p - 0.5) * 2 * s.B0 - p * s.A0
 
-    f1 = linear_interpolation(s.r_mesh.r, f1s)
-    f2 = linear_interpolation(s.r_mesh.r, f2s)
+    f1 = linear_interpolation(s.r_mesh.r, f1s, extrapolation_bc = Flat())
+    f2 = linear_interpolation(s.r_mesh.r, f2s, extrapolation_bc = Flat())
 
     return (f1, f2)
 end

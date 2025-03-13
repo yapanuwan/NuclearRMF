@@ -1,3 +1,5 @@
+using FastGaussQuadrature
+
 "Tabulates a nucleon spectrum (protons or neutrons) containing κ and occupancy"
 struct spectrum
     κ::Vector{Int}
@@ -22,6 +24,15 @@ function uniform_mesh(r_max::Float64, divs::Int)::mesh
     return mesh(r_max, r, w)
 end
 
+"Create a Gauss-Legendre mesh"
+function gauleg_mesh(r_max::Float64, n::Int)::mesh
+    a, b = (0.0, r_max)
+    nodes, weights = gausslegendre(n)
+    transformed_nodes = (b - a) / 2 .* nodes .+ (b + a) / 2
+    transformed_weights = (b - a) / 2 .* weights
+    return mesh(r_max, transformed_nodes, transformed_weights)
+end
+
 "Defines a nuclear system containing relevant parameters and meson/nucleon densities"
 mutable struct system
     Z::Int
@@ -42,11 +53,14 @@ mutable struct system
     ρ_sn::Vector{Float64}
     ρ_vn::Vector{Float64}
 
-    "Initialize an unsolved system"
-    system(Z, N, r_max, divs) = new(Z, N, uniform_mesh(r_max, divs), unfilled_spectrum(), unfilled_spectrum(), [zeros(1 + divs) for _ in 1:8]...)
+    "Initialize an unsolved system with a uniform r-mesh"
+    system(Z::Int, N::Int, r_max::Float64, divs::Int) = new(Z, N, uniform_mesh(r_max, divs), unfilled_spectrum(), unfilled_spectrum(), [zeros(1 + divs) for _ in 1:8]...)
 
     "Dummy struct to define the mesh"
     system(r_max, divs) = system(0, 0, r_max, divs)
+
+    "Initialize an unsolved system with a Gauss-Legendre r-mesh"
+    system(Z::Int, N::Int, mesh_size::Int, r_max::Float64) = new(Z, N, gauleg_mesh(r_max, mesh_size), unfilled_spectrum(), unfilled_spectrum(), [zeros(mesh_size) for _ in 1:8]...)
 end
 
 "Get mass number of nucleus"
