@@ -86,7 +86,7 @@ function solveNucleonWf(κ, p::Bool, E, s::system; shooting=true, normalize=true
     end
 
     if normalize
-        wf ./= norm(wf) * Δr(s) # integration by Reimann sum
+        wf ./= norm(wf) * sqrt(Δr(s)) # integration by Reimann sum
     end
 
     return wf
