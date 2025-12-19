@@ -7,4 +7,4 @@ divs = 400
 
 s = system(Z, N, r_max, divs)
 
-solve_system!(s; monitor_plot=true)
+solve_system!(s; live_plots=false)
