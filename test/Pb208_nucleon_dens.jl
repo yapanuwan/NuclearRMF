@@ -3,7 +3,7 @@ include("../nucleons.jl")
 
 # test data generated from Hartree.f
 # format: x S(x) V(x) R(x) A(x)
-test_data = readdlm("test/Pb208FldsFSUGarnet.csv") 
+test_data = readdlm("test/Pb208FldsFSUGarnet.csv")
 xs = test_data[:, 1]
 Ss = test_data[:, 2]
 Vs = test_data[:, 3]
@@ -14,7 +14,7 @@ N_p = 82
 N_n = 126
 r_max = maximum(xs)
 divs = length(xs) - 1
-s = system(N_p, N_n, r_max, divs)
+s = system(N_p, N_n, parameters(), r_max, divs)
 
 s.Φ0 = Ss
 s.W0 = Vs

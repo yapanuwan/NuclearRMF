@@ -3,7 +3,7 @@ include("../nucleons.jl")
 
 # test data generated from Hartree.f
 # format: x S(x) V(x) R(x) A(x)
-test_data = readdlm("test/LinearFldsFSUGarnet.csv") 
+test_data = readdlm("test/LinearFldsFSUGarnet.csv")
 xs = test_data[:, 1]
 Ss = test_data[:, 2]
 Vs = test_data[:, 3]
@@ -13,7 +13,7 @@ As = test_data[:, 5]
 p = false
 r_max = maximum(xs)
 divs = length(xs) - 1
-s = system(8, 8, r_max, divs)
+s = system(8, 8, parameters(), r_max, divs)
 
 s.Φ0 = Ss
 s.W0 = Vs
@@ -29,7 +29,7 @@ bench_data, _ = readdlm("test/LinearSpectrum.csv", ','; header=true)
 mask = findall(bench_data[:, 1] .== Int(p))
 bench_κs = bench_data[mask, 2]
 bench_Ebinds = bench_data[mask, 6]
-bench_filling = bench_data[mask, 3] 
+bench_filling = bench_data[mask, 3]
 bench_occ = Int.(bench_filling .* (2 .* j_κ.(Int.(bench_κs)) .+ 1))
 
 scatter(κs, Ebinds, label=(p ? "proton" : "neutron") * " spectrum")
