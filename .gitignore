@@ -1,6 +1,9 @@
 # Hartree.f for reference
 Hartree/*
 
+# MacOS-specific files
+.DS_Store
+
 # Misc
 temp/*
 scratch/*
