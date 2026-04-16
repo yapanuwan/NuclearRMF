@@ -25,15 +25,19 @@ struct parameters
     end
 end
 
-"Tabulates a nucleon spectrum (protons or neutrons) containing κ and occupancy"
+"Tabulates a nucleon spectrum (protons or neutrons) containing κ, single-particle energies,
+    occupation numbers (2Ω·v² per κ, possibly fractional under BCS), the pairing gap Δ,
+    and the chemical potential λ."
 struct spectrum
     κ::Vector{Int}
     E::Vector{Float64}
-    occ::Vector{Int}
+    occ::Vector{Float64}
+    Δ::Float64
+    λ::Float64
 end
 
 "Initializes an unfilled spectrum"
-unfilled_spectrum() = spectrum(Int[], Float64[], Int[])
+unfilled_spectrum() = spectrum(Int[], Float64[], Float64[], 0.0, 0.0)
 
 "Defines a nuclear system containing relevant parameters and meson/nucleon densities"
 mutable struct system
