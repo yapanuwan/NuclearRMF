@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:      # adds a "Run workflow" button on the Actions tab
+
+# lets julia-actions/cache delete the old caches it creates
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NUCLEARRMF_FULL_TESTS: "true"   # include the self-consistent 208Pb run (~2 min)
+      GKSwstype: "100"                # Plots/GR: no display on the runner
+    steps:
+      - uses: actions/checkout@v6
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: "1"                # latest stable Julia 1.x
+      - uses: julia-actions/cache@v3   # reuse installed and precompiled packages between runs
+      - name: Install dependencies
+        run: julia --project=. -e 'using Pkg; Pkg.instantiate()'
+      - name: Run tests
+        run: julia --project=. test/runtests.jl
